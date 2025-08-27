@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Checkout</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="container">
+    <h1 class="logo">HerClothes</h1>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="cart.html">Cart <span id="cart-count">0</span></a>
+      <a href="about.html">About</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+  <h2>Checkout</h2>
+  <div id="summary"></div>
+  <hr/>
+  <h3>Pay with M-Pesa</h3>
+  <p>Pay the exact amount to <strong>0796161916</strong> (HerClothes).</p>
+  <p>Use the payment reference: <strong id="order-ref"></strong></p>
+  <button id="copy-details">Copy payment details</button>
+  <button id="open-whatsapp">Confirm via WhatsApp</button>
+
+  <h4>Why this method?</h4>
+  <p>This site is client-only (HTML/CSS/JS). To accept automatic M-Pesa (STK Push) we'd need a server and Safaricom Daraja credentials. Here we create an order ID and show clear payment instructions — customers then send payment and confirm via WhatsApp or by uploading proof to the store's contact email/phone.</p>
+</main>
+
+<footer class="site-footer">
+  <div class="container">Made with ❤️ for your wife's store.</div>
+</footer>
+
+<script>
+function getCart(){ return JSON.parse(localStorage.getItem('cart')||"[]"); }
+function formatKsh(n){ return "Ksh " + n.toLocaleString(); }
+function genRef(){ return 'HC' + Date.now().toString().slice(-8) + Math.floor(Math.random()*90+10); }
+
+document.addEventListener('DOMContentLoaded', ()=>{
+  const cart = getCart();
+  if(cart.length===0){ document.getElementById('summary').innerHTML='<p>Your cart is empty. <a href="index.html">Go shop</a></p>'; return; }
+  const total = cart.reduce((s,i)=>s+i.price*i.qty,0);
+  const summary = `
+    <table class="cart-table">
+      <tr><th>Item</th><th>Qty</th><th>Price</th><th>Total</th></tr>
+      ${cart.map(i=>`<tr><td>${i.name}</td><td>${i.qty}</td><td>${formatKsh(i.price)}</td><td>${formatKsh(i.price*i.qty)}</td></tr>`).join('')}
+    </table>
+    <p class="grand">Grand total: <strong>${formatKsh(total)}</strong></p>
+  `;
+  document.getElementById('summary').innerHTML = summary;
+  const ref = genRef();
+  document.getElementById('order-ref').innerText = ref;
+
+  document.getElementById('copy-details').addEventListener('click', ()=>{
+    const text = `Pay Ksh ${total} to 0796161916 (HerClothes). Reference: ${ref}`;
+    navigator.clipboard.writeText(text).then(()=> alert('Payment details copied to clipboard'), ()=> alert('Could not copy; please copy manually: ' + text));
+  });
+
+  // WhatsApp link (Kenya country code 254, number without leading 0)
+  const waNumber = '254796161916';
+  document.getElementById('open-whatsapp').addEventListener('click', ()=>{
+    const msg = encodeURIComponent(`Hello, I have paid Ksh ${total} to 0796161916. Reference: ${ref}. Order items: ${cart.map(i=> i.name+' x'+i.qty).join(', ')}. Please confirm.`);
+    window.open('https://wa.me/' + waNumber + '?text=' + msg, '_blank');
+  });
+});
+</script>
+</body>
+</html>

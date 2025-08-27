@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Clothes Shop</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="container">
+    <h1 class="logo">MyClothes</h1>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="cart.html">Cart <span id="cart-count">0</span></a>
+      <a href="about.html">About</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+  <section class="hero">
+    <h2>Stylish clothes for every occasion</h2>
+    <p>Easy checkout with M-Pesa — pay to 0796161916</p>
+  </section>
+
+  <section class="products" id="products">
+    <!-- Products injected by JS -->
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container">Created with  ❤️ by Sarah Wairimu Mwangi.</div>
+</footer>
+
+<script>
+const PRODUCTS = [
+  {id:1, name:"Blue Dress", price:3200, img:"images/1.jpeg"},
+  {id:2, name:"Blue Dress 2", price:1800, img:"images/2.jpeg"},
+  {id:3, name:"Evening Gown", price:7500, img:"images/3.jpeg"},
+  {id:4, name:"Evening Gown 2", price:4200, img:"images/4.jpeg"},
+  {id:5, name:"Evening with Love",price:3500, img:"images/5.jpeg"}
+];
+
+function formatKsh(n){ return "Ksh " + n.toLocaleString(); }
+
+function renderProducts(){
+  const el = document.getElementById('products');
+  el.innerHTML = PRODUCTS.map(p=>`
+    <article class="card">
+      <img src="${p.img}" alt="${p.name}">
+      <h3>${p.name}</h3>
+      <p class="price">${formatKsh(p.price)}</p>
+      <div class="actions">
+        <button onclick="addToCart(${p.id})">Add to cart</button>
+        <a class="view" href="product.html?id=${p.id}">View</a>
+      </div>
+    </article>
+  `).join('');
+}
+
+function getCart(){ return JSON.parse(localStorage.getItem('cart')||"[]"); }
+
+function saveCart(c){
+  localStorage.setItem('cart', JSON.stringify(c));
+  document.getElementById('cart-count').innerText = c.reduce((s,i)=>s+i.qty,0);
+}
+
+function addToCart(id){
+  const p = PRODUCTS.find(x=>x.id===id);
+  if(!p) return;
+  const cart = getCart();
+  const item = cart.find(i=>i.id===id);
+  if(item) item.qty++;
+  else cart.push({id:id, name:p.name, price:p.price, qty:1});
+  saveCart(cart);
+  alert(p.name + " added to cart");
+}
+
+document.addEventListener('DOMContentLoaded', ()=>{ renderProducts(); saveCart(getCart()); });
+</script>
+</body>
+</html>

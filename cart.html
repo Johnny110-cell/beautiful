@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Cart</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="container">
+    <h1 class="logo">HerClothes</h1>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="cart.html">Cart <span id="cart-count">0</span></a>
+      <a href="about.html">About</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+  <h2>Your Cart</h2>
+  <div id="cart-area"></div>
+  <div id="cart-actions"></div>
+</main>
+
+<footer class="site-footer">
+  <div class="container">Made with ❤️ for your wife's store.</div>
+</footer>
+
+<script>
+function getCart(){ return JSON.parse(localStorage.getItem('cart')||"[]"); }
+function saveCart(c){ localStorage.setItem('cart', JSON.stringify(c)); document.getElementById('cart-count').innerText = c.reduce((s,i)=>s+i.qty,0); }
+
+function formatKsh(n){ return "Ksh " + n.toLocaleString(); }
+
+function renderCart(){ 
+  const cart = getCart();
+  const area = document.getElementById('cart-area');
+  if(cart.length===0){ area.innerHTML="<p>Your cart is empty.</p>"; document.getElementById('cart-actions').innerHTML=''; saveCart(cart); return; }
+  area.innerHTML = '<table class="cart-table"><tr><th>Item</th><th>Qty</th><th>Price</th><th>Total</th><th></th></tr>' +
+    cart.map(i=>`<tr><td>${i.name}</td><td><input type="number" min="1" value="${i.qty}" data-id="${i.id}" class="qty"/></td><td>${formatKsh(i.price)}</td><td>${formatKsh(i.price*i.qty)}</td><td><button class="remove" data-id="${i.id}">Remove</button></td></tr>`).join('') +
+    '</table>';
+  document.getElementById('cart-actions').innerHTML = `<p class="grand">Grand total: <strong>${formatKsh(cart.reduce((s,i)=>s+i.price*i.qty,0))}</strong></p>
+    <a href="checkout.html" class="btn">Checkout</a>`;
+  saveCart(cart);
+  attachListeners();
+}
+
+function attachListeners(){
+  document.querySelectorAll('.qty').forEach(el=> el.addEventListener('change', e=>{
+    const id = Number(e.target.dataset.id);
+    const cart = getCart();
+    const it = cart.find(x=>x.id===id);
+    it.qty = Math.max(1, Number(e.target.value));
+    saveCart(cart);
+    renderCart();
+  }));
+  document.querySelectorAll('.remove').forEach(b=> b.addEventListener('click', e=>{
+    const id = Number(e.target.dataset.id);
+    let cart = getCart();
+    cart = cart.filter(x=>x.id!==id);
+    saveCart(cart);
+    renderCart();
+  }));
+}
+
+document.addEventListener('DOMContentLoaded', ()=> renderCart());
+</script>
+</body>
+</html>
